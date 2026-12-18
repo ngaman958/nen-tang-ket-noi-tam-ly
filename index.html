@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Peer Study & Venting Hub — Cùng gánh deadline</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: #f8fafc;
+      color: #1e293b;
+    }
+    /* Smooth custom scrollbar */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col lg:flex-row bg-slate-50 text-slate-800">
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-sm w-full px-4 pointer-events-none"></div>
+
+  <!-- Custom Modal (No alert/confirm) -->
+  <div id="app-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/40 backdrop-blur-xs p-4">
+    <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-6 fade-in border border-slate-100">
+      <div class="flex items-start justify-between gap-3 mb-3">
+        <h3 id="modal-title" class="text-lg font-semibold text-slate-800">Thông báo</h3>
+        <button onclick="closeModal()" class="p-1.5 rounded-xl text-slate-400 hover:bg-slate-100 hover:text-slate-600 transition">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="text-sm text-slate-600 mb-5 leading-relaxed"></div>
+      <div id="modal-actions" class="flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <!-- Desktop Sidebar -->
+  <aside class="hidden lg:flex lg:flex-col lg:w-64 lg:shrink-0 bg-white border-r border-slate-200/80 p-5 sticky top-0 h-screen justify-between">
+    <div>
+      <!-- Brand -->
+      <div class="flex items-center gap-3 mb-6">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white shadow-sm shrink-0">
+          <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-slate-800 leading-tight text-base">Peer Study</h1>
+          <p class="text-xs text-indigo-600 font-medium">& Venting Hub</p>
+        </div>
+      </div>
+
+      <!-- Tagline pill -->
+      <div class="mb-6 px-3 py-2 rounded-xl bg-indigo-50/80 border border-indigo-100 text-xs text-indigo-700 leading-relaxed">
+        Cùng gánh deadline • Đồng hành tinh thần mùa thi
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="space-y-1.5" id="desktop-nav">
+        <button onclick="switchTab('dashboard')" data-tab="dashboard" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          Tổng quan nhóm
+        </button>
+        <button onclick="switchTab('matching')" data-tab="matching" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="users" class="w-4 h-4"></i>
+          Ghép nhóm học
+        </button>
+        <button onclick="switchTab('studyroom')" data-tab="studyroom" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="timer" class="w-4 h-4"></i>
+          Phòng học chung
+        </button>
+        <button onclick="switchTab('venting')" data-tab="venting" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="message-circle-heart" class="w-4 h-4"></i>
+          Góc giải tỏa
+        </button>
+        <button onclick="switchTab('profile')" data-tab="profile" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition">
+          <i data-lucide="shield-check" class="w-4 h-4"></i>
+          Hồ sơ & Quy tắc
+        </button>
+      </nav>
+    </div>
+
+    <!-- Bottom User Card + Disclaimer -->
+    <div class="space-y-3 pt-4 border-t border-slate-100">
+      <button onclick="switchTab('profile')" class="w-full flex items-center gap-3 p-2.5 rounded-xl hover:bg-slate-50 transition text-left">
+        <div class="w-9 h-9 rounded-full bg-indigo-100 text-indigo-700 font-semibold flex items-center justify-center text-sm shrink-0" id="sidebar-avatar">Đ</div>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-slate-800 truncate" id="sidebar-nickname">Đức (Kỹ thuật Điện)</p>
+          <p class="text-xs text-slate-500 truncate">Nhấn để đổi biệt danh</p>
+        </div>
+      </button>
+      <div class="p-2.5 rounded-xl bg-amber-50/90 border border-amber-200/70 text-[11px] text-amber-800 leading-relaxed">
+        <strong>Lưu ý:</strong> Hỗ trợ đồng đẳng học tập, không thay thế tư vấn tâm lý chuyên môn.
+      </div>
+    </div>
+  </aside>
+
+  <!-- Mobile Header & Tabs -->
+  <header class="lg:hidden bg-white border-b border-slate-200 sticky top-0 z-40">
+    <div class="flex items-center justify-between px-4 py-3">
+      <div class="flex items-center gap-2.5">
+        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 to-emerald-500 flex items-center justify-center text-white">
+          <i data-lucide="heart-handshake" class="w-4 h-4"></i>
+        </div>
+        <div>
+          <h1 class="font-bold text-sm text-slate-800 leading-tight">Peer Study & Venting Hub</h1>
+          <p class="text-[11px] text-indigo-600">Cùng gánh deadline</p>
+        </div>
+      </div>
+      <button onclick="switchTab('profile')" class="text-xs font-medium bg-indigo-50 text-indigo-700 px-3 py-1.5 rounded-full truncate max-w-[140px]" id="mobile-nickname">
+        Đức (Kỹ thuật Điện)
+      </button>
+    </div>
+    <!-- Mobile subtle disclaimer -->
+    <div class="px-4 py-1.5 bg-amber-50 border-t border-amber-100 text-[11px] text-amber-800 text-center">
+      Hỗ trợ đồng đẳng học tập, không thay thế tư vấn tâm lý chuyên môn.
+    </div>
+    <!-- Horizontal Nav Tabs -->
+    <nav class="flex overflow-x-auto px-2 py-1.5 gap-1 bg-white border-t border-slate-100" id="mobile-nav">
+      <button onclick="switchTab('dashboard')" data-tab="dashboard" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition">Tổng quan</button>
+      <button onclick="switchTab('matching')" data-tab="matching" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition">Ghép nhóm</button>
+      <button onclick="switchTab('studyroom')" data-tab="studyroom" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition">Phòng học</button>
+      <button onclick="switchTab('venting')" data-tab="venting" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition">Góc giải tỏa</button>
+      <button onclick="switchTab('profile')" data-tab="profile" class="mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition">Quy tắc</button>
+    </nav>
+  </header>
+
+  <!-- Main Content Area -->
+  <main class="flex-1 p-4 sm:p-6 lg:p-8 max-w-6xl w-full mx-auto">
+
+    <!-- ==================== TAB 1: DASHBOARD ==================== -->
+    <section id="tab-dashboard" class="tab-panel fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Xin chào, <span id="greeting-name" class="text-indigo-600">Đức</span> 👋</h2>
+          <p class="text-sm text-slate-500 mt-1">Nhóm của bạn: <strong class="text-slate-700" id="current-group-name">Nhóm Cú Đêm Giải Tích (4/5 thành viên)</strong> • Không xếp hạng, chỉ đồng hành.</p>
+        </div>
+        <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-medium w-fit">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          Mùa ôn thi cuối kỳ
+        </span>
+      </div>
+
+      <!-- Daily Mood Check-in Card -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="smile" class="w-5 h-5 text-indigo-500"></i>
+              Check-in cảm xúc hôm nay
+            </h3>
+            <p class="text-xs text-slate-500 mt-0.5">Hoàn toàn tự nguyện • Chọn mức năng lượng để cả nhóm biết và tiếp sức cho bạn.</p>
+          </div>
+          <span id="mood-preview-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-200 w-fit">
+            5/10 • Bình thường
+          </span>
+        </div>
+
+        <!-- 1-10 Clickable Mood Buttons -->
+        <div class="grid grid-cols-5 sm:grid-cols-10 gap-2 mb-4" id="mood-buttons"></div>
+
+        <!-- Optional Note & Submit -->
+        <div class="flex flex-col sm:flex-row gap-3">
+          <input id="mood-note-input" type="text" placeholder="Chia sẻ ngắn gọn nếu muốn (VD: Hôm nay hơi ngợp với Giải tích...)" class="flex-1 rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50 focus:border-indigo-400" />
+          <button onclick="submitMoodCheckin()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-xs flex items-center justify-center gap-2 shrink-0">
+            <i data-lucide="send" class="w-4 h-4"></i>
+            Chia sẻ với nhóm
+          </button>
+        </div>
+      </div>
+
+      <!-- Two Columns: Group Members & Micro-goals -->
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Group Members Status (3 cols) -->
+        <div class="lg:col-span-3 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="users-round" class="w-5 h-5 text-emerald-600"></i>
+              Trạng thái nhóm (3–5 người)
+            </h3>
+            <span class="text-xs text-slate-500">Không có bảng xếp hạng</span>
+          </div>
+          <div id="group-members-list" class="space-y-3"></div>
+        </div>
+
+        <!-- Micro-goals (2 cols) -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="flex items-center justify-between">
+            <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+              <i data-lucide="check-circle-2" class="w-5 h-5 text-indigo-500"></i>
+              Mục tiêu vi mô (Micro-goals)
+            </h3>
+            <span id="goals-summary" class="text-xs font-medium text-emerald-600 bg-emerald-50 px-2.5 py-1 rounded-full">0/0 xong</span>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 space-y-4">
+            <form onsubmit="addMicroGoal(event)" class="flex gap-2">
+              <input id="new-goal-input" type="text" placeholder="VD: Hoàn thành 5 bài Giải tích..." class="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" required />
+              <button type="submit" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-medium transition shrink-0">
+                Thêm
+              </button>
+            </form>
+            <div id="my-goals-list" class="space-y-2"></div>
+
+            <!-- Teammate micro-goals gently shown -->
+            <div class="pt-3 border-t border-slate-100">
+              <p class="text-xs font-semibold text-slate-500 mb-2.5 uppercase tracking-wide">Bạn cùng nhóm đang làm gì</p>
+              <div id="teammate-goals-list" class="space-y-2"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: SMART GROUP MATCHING ==================== -->
+    <section id="tab-matching" class="tab-panel hidden fade-in space-y-6">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-bold text-slate-800">Ghép nhóm thông minh</h2>
+          <p class="text-sm text-slate-500 mt-1">Tìm nhóm nhỏ 3–5 người có cùng môn học, khung giờ và nhịp học để dễ gắn kết.</p>
+        </div>
+        <button onclick="openCreateGroupModal()" class="px-4 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition flex items-center gap-2 w-fit shadow-xs">
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          Tạo nhóm mới (3–5 người)
+        </button>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Môn học</label>
+          <select id="filter-subject" onchange="renderMatchingGroups()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+            <option value="">Tất cả môn học</option>
+            <option value="Giải tích">Giải tích</option>
+            <option value="Lý thuyết mạch">Lý thuyết mạch</option>
+            <option value="Vật lí đại cương">Vật lí đại cương</option>
+            <option value="Xác suất thống kê">Xác suất thống kê</option>
+            <option value="Lập trình">Lập trình</option>
+            <option value="Đồ án chuyên ngành">Đồ án chuyên ngành</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Khung giờ rảnh</label>
+          <select id="filter-time" onchange="renderMatchingGroups()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+            <option value="">Tất cả khung giờ</option>
+            <option value="Sáng">Sáng</option>
+            <option value="Chiều">Chiều</option>
+            <option value="Tối">Tối</option>
+            <option value="Cuối tuần">Cuối tuần</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Hình thức</label>
+          <select id="filter-format" onchange="renderMatchingGroups()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+            <option value="">Tất cả hình thức</option>
+            <option value="Trực tuyến">Trực tuyến</option>
+            <option value="Trực tiếp - Thư viện/Phòng tự học">Trực tiếp (Thư viện / Phòng tự học)</option>
+            <option value="Kết hợp">Kết hợp</option>
+          </select>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-600 mb-1.5">Mục tiêu</label>
+          <select id="filter-goal" onchange="renderMatchingGroups()" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm bg-slate-50 focus:outline-none focus:ring-2 focus:ring-indigo-400/50">
+            <option value="">Tất cả mục tiêu</option>
+            <option value="Ôn thi giữa/cuối kỳ">Ôn thi giữa/cuối kỳ</option>
+            <option value="Chạy deadline bài tập lớn">Chạy deadline bài tập lớn</option>
+            <option value="Duy trì nhịp học">Duy trì nhịp học</option>
+          </select>
+        </div>
+      </div>
+
+      <!-- Group Cards Grid -->
+      <div id="matching-groups-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== TAB 3: STUDY ROOM (POMODORO) ==================== -->
+    <section id="tab-studyroom" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Phòng học chung (Pomodoro)</h2>
+        <p class="text-sm text-slate-500 mt-1">Cùng ngồi học tập trung nhẹ nhàng • Nghỉ đúng nhịp để không kiệt sức.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        <!-- Timer Card -->
+        <div class="lg:col-span-3 bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 sm:p-8 flex flex-col items-center text-center">
+          <!-- Mode Switcher -->
+          <div class="inline-flex p-1 rounded-xl bg-slate-100 mb-6">
+            <button onclick="setPomodoroMode(25, 5, '25/5')" id="mode-25" class="pomo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition bg-white text-indigo-600 shadow-xs">25/5 Phút</button>
+            <button onclick="setPomodoroMode(50, 10, '50/10')" id="mode-50" class="pomo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition text-slate-600">50/10 Phút</button>
+          </div>
+
+          <!-- Phase Label -->
+          <span id="pomo-phase-badge" class="px-3 py-1 rounded-full text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100 mb-4">
+            Phiên học tập trung
+          </span>
+
+          <!-- Circular Visual Progress -->
+          <div class="relative w-56 h-56 flex items-center justify-center mb-6">
+            <svg class="w-full h-full -rotate-90" viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="52" fill="none" stroke="#e2e8f0" stroke-width="8"></circle>
+              <circle id="pomo-progress-ring" cx="60" cy="60" r="52" fill="none" stroke="#6366f1" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"></circle>
+            </svg>
+            <div class="absolute inset-0 flex flex-col items-center justify-center">
+              <span id="pomo-time-display" class="text-5xl font-bold text-slate-800 tracking-tight tabular-nums">25:00</span>
+              <span class="text-xs text-slate-500 mt-1" id="pomo-subtext">Sẵn sàng bắt đầu</span>
+            </div>
+          </div>
+
+          <!-- Controls -->
+          <div class="flex items-center gap-3">
+            <button onclick="togglePomodoro()" id="pomo-start-btn" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition shadow-xs flex items-center gap-2">
+              <i data-lucide="play" class="w-4 h-4"></i>
+              Bắt đầu
+            </button>
+            <button onclick="resetPomodoro()" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-sm font-medium transition flex items-center gap-2">
+              <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+              Đặt lại
+            </button>
+          </div>
+        </div>
+
+        <!-- Live Room Status -->
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+            <h3 class="font-semibold text-slate-800 mb-3 text-sm">Trạng thái của bạn</h3>
+            <div class="grid grid-cols-2 gap-2" id="my-room-status-btns">
+              <button onclick="setRoomStatus('Đang tập trung học')" data-status="Đang tập trung học" class="room-status-btn px-3 py-2 rounded-xl text-xs font-medium border transition text-left">🎧 Đang tập trung</button>
+              <button onclick="setRoomStatus('Đang nghỉ ngơi')" data-status="Đang nghỉ ngơi" class="room-status-btn px-3 py-2 rounded-xl text-xs font-medium border transition text-left">☕ Đang nghỉ ngơi</button>
+              <button onclick="setRoomStatus('Đã hoàn thành phiên')" data-status="Đã hoàn thành phiên" class="room-status-btn px-3 py-2 rounded-xl text-xs font-medium border transition text-left">✅ Đã xong phiên</button>
+              <button onclick="setRoomStatus('Cần hỗ trợ')" data-status="Cần hỗ trợ" class="room-status-btn px-3 py-2 rounded-xl text-xs font-medium border transition text-left">🆘 Cần hỗ trợ</button>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5">
+            <h3 class="font-semibold text-slate-800 mb-3 text-sm flex items-center justify-between">
+              <span>Thành viên đang trong phòng</span>
+              <span class="text-xs font-normal text-emerald-600">4 đang online</span>
+            </h3>
+            <div id="room-members-list" class="space-y-3"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 4: VENTING CORNER ==================== -->
+    <section id="tab-venting" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Góc giải tỏa ẩn danh</h2>
+        <p class="text-sm text-slate-500 mt-1">Nơi giãi bày áp lực học tập không phán xét. Mọi bài viết đều sử dụng biệt danh.</p>
+      </div>
+
+      <!-- Anonymous Post Form -->
+      <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 sm:p-6">
+        <div class="flex items-center justify-between mb-3">
+          <span class="text-xs font-medium text-indigo-600 bg-indigo-50 px-3 py-1 rounded-full">
+            Đang đăng với biệt danh: <strong id="vent-alias-preview">Đức (Kỹ thuật Điện)</strong>
+          </span>
+        </div>
+        <textarea id="vent-content" rows="3" placeholder="Hôm nay bạn đang thấy áp lực hay mệt mỏi điều gì? Cứ viết ra cho nhẹ lòng nhé..." class="w-full rounded-xl border border-slate-200 p-3.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50 resize-none mb-3"></textarea>
+        
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div class="flex flex-wrap gap-1.5" id="vent-tag-selector">
+            <!-- Tags rendered by JS -->
+          </div>
+          <button onclick="submitVentPost()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition shadow-xs shrink-0 flex items-center justify-center gap-2">
+            <i data-lucide="feather" class="w-4 h-4"></i>
+            Chia sẻ ẩn danh
+          </button>
+        </div>
+      </div>
+
+      <!-- Feed -->
+      <div id="vent-feed" class="space-y-4"></div>
+    </section>
+
+    <!-- ==================== TAB 5: PROFILE & SAFETY RULES ==================== -->
+    <section id="tab-profile" class="tab-panel hidden fade-in space-y-6">
+      <div>
+        <h2 class="text-2xl font-bold text-slate-800">Hồ sơ & Quy tắc an toàn</h2>
+        <p class="text-sm text-slate-500 mt-1">Bảo vệ quyền riêng tư và giữ không gian học tập tích cực, lành mạnh.</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Edit Nickname -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+            <i data-lucide="user-pen" class="w-5 h-5 text-indigo-500"></i>
+            Biệt danh hiển thị (Bảo vệ riêng tư)
+          </h3>
+          <p class="text-xs text-slate-500 leading-relaxed">
+            Bạn có thể dùng tên thật, ngành học hoặc một biệt danh ẩn danh bất kỳ để cảm thấy thoải mái hơn khi check-in cảm xúc và chia sẻ tại Góc giải tỏa.
+          </p>
+          <div class="space-y-3">
+            <input id="profile-nickname-input" type="text" class="w-full rounded-xl border border-slate-200 px-4 py-2.5 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+            <button onclick="saveNickname()" class="px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-medium transition">
+              Lưu biệt danh
+            </button>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100">
+            <h4 class="text-sm font-semibold text-slate-700 mb-2">Dữ liệu Demo</h4>
+            <p class="text-xs text-slate-500 mb-3">Tất cả thay đổi hiện đang lưu tạm trên trình duyệt (localStorage) để phục vụ demo MVP.</p>
+            <button onclick="confirmResetDemo()" class="px-4 py-2 rounded-xl border border-rose-200 bg-rose-50 hover:bg-rose-100 text-rose-700 text-xs font-semibold transition">
+              Đặt lại dữ liệu demo ban đầu
+            </button>
+          </div>
+        </div>
+
+        <!-- Community Guidelines -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-6 space-y-4">
+          <h3 class="font-semibold text-slate-800 flex items-center gap-2">
+            <i data-lucide="shield-check" class="w-5 h-5 text-emerald-600"></i>
+            Quy tắc cộng đồng & Ranh giới
+          </h3>
+          <ul class="space-y-3 text-sm text-slate-600 leading-relaxed">
+            <li class="flex gap-2.5">
+              <span class="text-emerald-500 font-bold">✓</span>
+              <span><strong>Không phán xét, không so sánh điểm số:</strong> Tôn trọng nhịp độ học tập và năng lượng riêng của mỗi thành viên.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-emerald-500 font-bold">✓</span>
+              <span><strong>Tự nguyện hoàn toàn:</strong> Check-in cảm xúc và chia sẻ tại Góc giải tỏa không bao giờ là nghĩa vụ bắt buộc.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-emerald-500 font-bold">✓</span>
+              <span><strong>Bảo mật thông tin:</strong> Không chụp màn hình hoặc chia sẻ nội dung tâm sự riêng của nhóm ra bên ngoài.</span>
+            </li>
+            <li class="flex gap-2.5">
+              <span class="text-amber-500 font-bold">!</span>
+              <span><strong>Ranh giới chuyên môn:</strong> Peer Study & Venting Hub là nền tảng <em>hỗ trợ đồng đẳng học tập</em>, <strong>không thay thế</strong> dịch vụ chẩn đoán hay tư vấn tâm lý chuyên môn. Nếu bạn gặp căng thẳng kéo dài, hãy liên hệ Phòng Công tác sinh viên hoặc chuyên gia tâm lý.</span>
+            </li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    // ==================== DEFAULT MOCK DATA ====================
+    const STORAGE_KEY = 'psvh_mvp_state_v1';
+
+    const DEFAULT_STATE = {
+      nickname: 'Đức (Kỹ thuật Điện)',
+      currentGroupId: 'g1',
+      selectedMood: 5,
+      roomStatus: 'Đang tập trung học',
+      myMoodNote: '',
+      myMoodSubmitted: false,
+      members: [
+        {
+          id: 'm1',
+          name: 'Linh (Kỹ thuật Thực phẩm)',
+          avatar: 'L',
+          color: 'bg-rose-100 text-rose-700',
+          mood: 4,
+          note: 'Đang hơi lo vì đồ án với lịch thi cuối kỳ sát nhau quá.',
+          roomStatus: 'Đang tập trung học',
+          goals: [
+            { text: 'Hoàn thành phần tổng quan tài liệu', done: false }
+          ],
+          reactions: { '❤️': 2, '☕': 1, '👏': 0, '🤝': 2 }
+        },
+        {
+          id: 'm2',
+          name: 'Minh (CNTT)',
+          avatar: 'M',
+          color: 'bg-emerald-100 text-emerald-700',
+          mood: 8,
+          note: 'Tối nay tinh thần ổn, sẵn sàng cày 5 bài Giải tích cùng nhóm!',
+          roomStatus: 'Đang tập trung học',
+          goals: [
+            { text: 'Code xong phần API đăng nhập', done: true }
+          ],
+          reactions: { '❤️': 1, '☕': 0, '👏': 3, '🤝': 1 }
+        },
+        {
+          id: 'm3',
+          name: 'Hoàng (Cơ khí)',
+          avatar: 'H',
+          color: 'bg-amber-100 text-amber-700',
+          mood: 3,
+          note: 'Ngủ ít quá nên hơi đuối, tối nay học nhẹ nhàng 1 tiếng thôi.',
+          roomStatus: 'Đang nghỉ ngơi',
+          goals: [
+            { text: 'Đọc lại 1 chương Lý thuyết mạch', done: false }
+          ],
+          reactions: { '❤️': 3, '☕': 3, '👏': 0, '🤝': 2 }
+        },
+        {
+          id: 'm4',
+          name: 'An (Toán - Tin)',
+          avatar: 'A',
+          color: 'bg-indigo-100 text-indigo-700',
+          mood: 6,
+          note: 'Cần người ngồi học chung cho đỡ bấm điện thoại.',
+          roomStatus: 'Đã hoàn thành phiên',
+          goals: [
+            { text: 'Làm 3 đề ôn Xác suất thống kê', done: true }
+          ],
+          reactions: { '❤️': 1, '☕': 1, '👏': 2, '🤝': 1 }
+        }
+      ],
+      myGoals: [
+        { id: 'mg1', text: 'Hoàn thành 5 bài tập môn Giải tích', done: false },
+        { id: 'mg2', text: 'Ôn lại 1 chương Lý thuyết mạch', done: true },
+        { id: 'mg3', text: 'Đọc và tóm tắt 10 trang tài liệu', done: false }
+      ],
+      matchingGroups: [
+        {
+          id: 'g1',
+          name: 'Nhóm Cú Đêm Giải Tích',
+          subject: 'Giải tích',
+          time: 'Tối',
+          format: 'Trực tuyến',
+          goal: 'Ôn thi giữa/cuối kỳ',
+          membersCount: 4,
+          maxMembers: 5,
+          desc: 'Nhóm nhỏ nhẹ nhàng ôn tập mỗi tối 20h–22h, có check-in cảm xúc trước khi vào bàn học.',
+          joined: true
+        },
+        {
+          id: 'g2',
+          name: 'Cùng Gánh Lý Thuyết Mạch',
+          subject: 'Lý thuyết mạch',
+          time: 'Chiều',
+          format: 'Trực tiếp - Thư viện/Phòng tự học',
+          goal: 'Duy trì nhịp học',
+          membersCount: 3,
+          maxMembers: 5,
+          desc: 'Ngồi ở Thư viện Tạ Quang Bửu tầng 3, chia sẻ phương pháp giải bài và động viên nhau.',
+          joined: false
+        },
+        {
+          id: 'g3',
+          name: 'Team Vượt Deadline Đồ Án',
+          subject: 'Đồ án chuyên ngành',
+          time: 'Cuối tuần',
+          format: 'Kết hợp',
+          goal: 'Chạy deadline bài tập lớn',
+          membersCount: 3,
+          maxMembers: 5,
+          desc: 'Chia nhỏ task mỗi cuối tuần, không áp lực so sánh tốc độ, cùng nhau hoàn thiện báo cáo.',
+          joined: false
+        },
+        {
+          id: 'g4',
+          name: 'Vật Lí Đại Cương Không Sợ',
+          subject: 'Vật lí đại cương',
+          time: 'Sáng',
+          format: 'Trực tuyến',
+          goal: 'Ôn thi giữa/cuối kỳ',
+          membersCount: 4,
+          maxMembers: 5,
+          desc: 'Dậy sớm 7h30 làm bài tập cơ bản, nghỉ giải lao cùng nhau bằng Pomodoro 25/5.',
+          joined: false
+        }
+      ],
+      ventPosts: [
+        {
+          id: 'v1',
+          alias: 'Cú Đêm K68',
+          time: '25 phút trước',
+          content: 'Học 22 tín chỉ cộng thêm 2 bài tập lớn sát hạn nộp, tự nhiên thấy hơi nghẹt thở. Không biết bắt đầu từ đâu trước luôn...',
+          tags: ['#ÁpLựcThiCử', '#MệtMỏi'],
+          reactions: { 'understand': 12, 'hug': 9, 'cheer': 7 },
+          comments: [
+            { alias: 'Bạn cùng khóa', text: 'Nghỉ 15 phút uống nước ấm đi bạn ơi, xong chọn 1 việc nhỏ nhất làm trước nhé!' }
+          ]
+        },
+        {
+          id: 'v2',
+          alias: 'Sinh viên năm 2 ẩn danh',
+          time: '2 giờ trước',
+          content: 'Nhiều khi vào nhóm lớp thấy ai cũng làm nhanh, mình lại ngại hỏi vì sợ bị đánh giá. Có góc này để nói ra nhẹ lòng thật sự.',
+          tags: ['#TựHọc', '#CầnĐộngViên'],
+          reactions: { 'understand': 18, 'hug': 14, 'cheer': 11 },
+          comments: []
+        }
+      ]
+    };
+
+    const VENT_TAGS = ['#ÁpLựcThiCử', '#ĐồÁn', '#MệtMỏi', '#CầnĐộngViên', '#TựHọc'];
+    let selectedVentTags = ['#CầnĐộngViên'];
+
+    // ==================== STATE MANAGEMENT ====================
+    let state = loadState();
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...DEFAULT_STATE, ...JSON.parse(raw) };
+      } catch (e) {
+        console.error('Lỗi đọc localStorage:', e);
+      }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.error('Lỗi lưu localStorage:', e);
+      }
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-emerald-600 text-white',
+        info: 'bg-indigo-600 text-white',
+        warn: 'bg-amber-600 text-white'
+      };
+      toast.className = `pointer-events-auto px-4 py-3 rounded-xl shadow-lg text-sm font-medium fade-in flex items-center gap-2 ${styles[type] || styles.info}`;
+      toast.innerHTML = `<span>${message}</span>`;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transition = 'opacity 0.3s ease';
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function openModal(title, bodyHtml, actionsHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-actions').innerHTML = actionsHtml;
+      const modal = document.getElementById('app-modal');
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
+      lucide.createIcons();
+    }
+
+    function closeModal() {
+      const modal = document.getElementById('app-modal');
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    }
+
+    function getMoodMeta(score) {
+      if (score <= 3) return { label: 'Mệt mỏi, thiếu năng lượng', badge: 'bg-rose-50 text-rose-700 border-rose-200', btn: 'bg-rose-500 text-white border-rose-500' };
+      if (score <= 6) return { label: 'Bình thường, cần thêm động lực', badge: 'bg-blue-50 text-blue-700 border-blue-200', btn: 'bg-blue-500 text-white border-blue-500' };
+      return { label: 'Tinh thần tốt, sẵn sàng học', badge: 'bg-emerald-50 text-emerald-700 border-emerald-200', btn: 'bg-emerald-500 text-white border-emerald-500' };
+    }
+
+    // ==================== NAVIGATION ====================
+    function switchTab(tabId) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`tab-${tabId}`).classList.remove('hidden');
+
+      // Desktop active state
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition ${
+          active ? 'bg-indigo-50 text-indigo-700 font-semibold' : 'text-slate-600 hover:bg-slate-100'
+        }`;
+      });
+
+      // Mobile active state
+      document.querySelectorAll('.mobile-nav-btn').forEach(btn => {
+        const active = btn.dataset.tab === tabId;
+        btn.className = `mobile-nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-medium transition ${
+          active ? 'bg-indigo-600 text-white' : 'bg-slate-100 text-slate-600'
+        }`;
+      });
+
+      lucide.createIcons();
+    }
+
+    function syncNicknameUI() {
+      const nick = state.nickname || 'Ẩn danh';
+      const initial = nick.trim().charAt(0).toUpperCase() || 'A';
+      document.getElementById('sidebar-nickname').textContent = nick;
+      document.getElementById('sidebar-avatar').textContent = initial;
+      document.getElementById('mobile-nickname').textContent = nick;
+      document.getElementById('greeting-name').textContent = nick.split('(')[0].trim();
+      document.getElementById('vent-alias-preview').textContent = nick;
+      document.getElementById('profile-nickname-input').value = nick;
+
+      const curGroup = state.matchingGroups.find(g => g.id === state.currentGroupId);
+      if (curGroup) {
+        document.getElementById('current-group-name').textContent = `${curGroup.name} (${curGroup.membersCount}/${curGroup.maxMembers} thành viên)`;
+      }
+    }
+
+    // ==================== TAB 1: DASHBOARD ====================
+    function renderMoodButtons() {
+      const container = document.getElementById('mood-buttons');
+      container.innerHTML = '';
+      for (let i = 1; i <= 10; i++) {
+        const isSelected = state.selectedMood === i;
+        const meta = getMoodMeta(i);
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = i;
+        btn.className = `h-10 rounded-xl border text-sm font-semibold transition ${
+          isSelected ? meta.btn + ' shadow-sm scale-105' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+        }`;
+        btn.onclick = () => {
+          state.selectedMood = i;
+          saveState();
+          renderMoodButtons();
+        };
+        container.appendChild(btn);
+      }
+      const meta = getMoodMeta(state.selectedMood);
+      const badge = document.getElementById('mood-preview-badge');
+      badge.className = `px-3 py-1 rounded-full text-xs font-semibold border w-fit ${meta.badge}`;
+      badge.textContent = `${state.selectedMood}/10 • ${meta.label}`;
+    }
+
+    function submitMoodCheckin() {
+      const note = document.getElementById('mood-note-input').value.trim();
+      state.myMoodNote = note;
+      state.myMoodSubmitted = true;
+      saveState();
+      renderGroupMembers();
+      document.getElementById('mood-note-input').value = '';
+      showToast('Đã chia sẻ trạng thái cảm xúc với nhóm. Cảm ơn bạn đã lắng nghe bản thân! 💛', 'success');
+    }
+
+    function renderGroupMembers() {
+      const container = document.getElementById('group-members-list');
+      let html = '';
+
+      // Show current user's check-in card if submitted
+      if (state.myMoodSubmitted) {
+        const meta = getMoodMeta(state.selectedMood);
+        html += `
+          <div class="bg-indigo-50/60 rounded-2xl border border-indigo-200/80 p-4 fade-in">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full bg-indigo-600 text-white font-semibold flex items-center justify-center text-sm shrink-0">
+                  ${state.nickname.charAt(0).toUpperCase()}
+                </div>
+                <div>
+                  <p class="font-semibold text-sm text-slate-800">${state.nickname} <span class="text-xs font-normal text-indigo-600">(Bạn)</span></p>
+                  <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${meta.badge}">
+                    Mức năng lượng: ${state.selectedMood}/10
+                  </span>
+                </div>
+              </div>
+            </div>
+            ${state.myMoodNote ? `<p class="text-sm text-slate-700 mt-3 italic">"${state.myMoodNote}"</p>` : ''}
+          </div>
+        `;
+      }
+
+      const reactLabels = [
+        { emoji: '❤️', title: 'Cố lên nhé!' },
+        { emoji: '☕', title: 'Nghỉ chút đi' },
+        { emoji: '👏', title: 'Tuyệt vời' },
+        { emoji: '🤝', title: 'Cùng gánh nhé' }
+      ];
+
+      state.members.forEach(m => {
+        const meta = getMoodMeta(m.mood);
+        html += `
+          <div class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-4">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-full ${m.color} font-semibold flex items-center justify-center text-sm shrink-0">${m.avatar}</div>
+                <div>
+                  <p class="font-semibold text-sm text-slate-800">${m.name}</p>
+                  <span class="inline-block mt-0.5 px-2.5 py-0.5 rounded-full text-[11px] font-medium border ${meta.badge}">
+                    ${m.mood}/10 • ${meta.label.split(',')[0]}
+                  </span>
+                </div>
+              </div>
+            </div>
+            <p class="text-sm text-slate-600 mt-2.5">${m.note}</p>
+            <div class="flex flex-wrap items-center gap-1.5 mt-3 pt-3 border-t border-slate-100">
+              <span class="text-[11px] text-slate-400 mr-1">Gửi động viên:</span>
+              ${reactLabels.map(r => `
+                <button onclick="sendMemberReaction('${m.id}', '${r.emoji}', '${r.title}')" title="${r.title}" class="px-2.5 py-1 rounded-full bg-slate-50 hover:bg-indigo-50 border border-slate-200 hover:border-indigo-200 text-xs transition flex items-center gap-1">
+                  <span>${r.emoji}</span>
+                  <span class="font-medium text-slate-600">${m.reactions[r.emoji] || 0}</span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      });
+
+      container.innerHTML = html;
+    }
+
+    function sendMemberReaction(memberId, emoji, title) {
+      const m = state.members.find(x => x.id === memberId);
+      if (!m) return;
+      m.reactions[emoji] = (m.reactions[emoji] || 0) + 1;
+      saveState();
+      renderGroupMembers();
+      showToast(`Đã gửi ${emoji} "${title}" tới ${m.name.split('(')[0].trim()}`, 'info');
+    }
+
+    function renderMicroGoals() {
+      const myContainer = document.getElementById('my-goals-list');
+      const doneCount = state.myGoals.filter(g => g.done).length;
+      document.getElementById('goals-summary').textContent = `${doneCount}/${state.myGoals.length} xong`;
+
+      if (state.myGoals.length === 0) {
+        myContainer.innerHTML = `<p class="text-xs text-slate-400 text-center py-3">Chưa có mục tiêu nhỏ nào. Hãy thêm một việc thật dễ bắt đầu nhé!</p>`;
+      } else {
+        myContainer.innerHTML = state.myGoals.map(g => `
+          <div class="flex items-center justify-between gap-2 p-2.5 rounded-xl border ${g.done ? 'bg-emerald-50/60 border-emerald-200/70' : 'bg-slate-50/70 border-slate-200/70'} transition">
+            <label class="flex items-center gap-2.5 cursor-pointer flex-1 min-w-0">
+              <input type="checkbox" ${g.done ? 'checked' : ''} onchange="toggleMyGoal('${g.id}')" class="w-4 h-4 rounded accent-emerald-600 shrink-0" />
+              <span class="text-sm ${g.done ? 'line-through text-slate-400' : 'text-slate-700'} truncate">${g.text}</span>
+            </label>
+            <button onclick="deleteMyGoal('${g.id}')" class="p-1 text-slate-400 hover:text-rose-500 transition shrink-0" title="Xóa">
+              <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        `).join('');
+      }
+
+      // Teammate micro-goals
+      const tmContainer = document.getElementById('teammate-goals-list');
+      tmContainer.innerHTML = state.members.slice(0, 3).map(m => {
+        const g = m.goals[0];
+        return `
+          <div class="flex items-center justify-between gap-2 text-xs p-2 rounded-xl bg-slate-50 border border-slate-100">
+            <div class="min-w-0">
+              <p class="font-semibold text-slate-700 truncate">${m.name.split('(')[0].trim()}</p>
+              <p class="text-slate-500 truncate">${g.done ? '✅ ' : '⏳ '}${g.text}</p>
+            </div>
+            <button onclick="showToast('Đã cổ vũ ${m.name.split('(')[0].trim()}! 🎉', 'info')" class="px-2.5 py-1 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 font-medium shrink-0 transition">
+              Cổ vũ
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      lucide.createIcons();
+    }
+
+    function addMicroGoal(e) {
+      e.preventDefault();
+      const input = document.getElementById('new-goal-input');
+      const text = input.value.trim();
+      if (!text) return;
+      state.myGoals.unshift({ id: 'mg-' + Date.now(), text, done: false });
+      input.value = '';
+      saveState();
+      renderMicroGoals();
+      showToast('Đã thêm một mục tiêu vi mô mới! 🌱', 'info');
+    }
+
+    function toggleMyGoal(id) {
+      const g = state.myGoals.find(x => x.id === id);
+      if (!g) return;
+      g.done = !g.done;
+      saveState();
+      renderMicroGoals();
+      if (g.done) showToast('Tuyệt vời! Bạn vừa hoàn thành một bước nhỏ rất đáng khen 👏', 'success');
+    }
+
+    function deleteMyGoal(id) {
+      state.myGoals = state.myGoals.filter(x => x.id !== id);
+      saveState();
+      renderMicroGoals();
+    }
+
+    // ==================== TAB 2: SMART GROUP MATCHING ====================
+    function renderMatchingGroups() {
+      const fSub = document.getElementById('filter-subject').value;
+      const fTime = document.getElementById('filter-time').value;
+      const fFmt = document.getElementById('filter-format').value;
+      const fGoal = document.getElementById('filter-goal').value;
+
+      const filtered = state.matchingGroups.filter(g => {
+        if (fSub && g.subject !== fSub) return false;
+        if (fTime && g.time !== fTime) return false;
+        if (fFmt && g.format !== fFmt) return false;
+        if (fGoal && g.goal !== fGoal) return false;
+        return true;
+      });
+
+      const grid = document.getElementById('matching-groups-grid');
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="md:col-span-2 bg-white rounded-2xl border border-slate-200 p-8 text-center text-sm text-slate-500">Không tìm thấy nhóm phù hợp với bộ lọc. Bạn có thể tạo nhóm mới để rủ bạn học cùng!</div>`;
+        return;
+      }
+
+      grid.innerHTML = filtered.map(g => `
+        <div class="bg-white rounded-2xl border ${g.joined ? 'border-emerald-300 ring-1 ring-emerald-200' : 'border-slate-200/80'} shadow-xs p-5 flex flex-col justify-between gap-4">
+          <div>
+            <div class="flex items-start justify-between gap-2 mb-2">
+              <h3 class="font-bold text-slate-800">${g.name}</h3>
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 ${g.membersCount >= g.maxMembers ? 'bg-slate-100 text-slate-500' : 'bg-indigo-50 text-indigo-700'}">
+                ${g.membersCount}/${g.maxMembers} thành viên
+              </span>
+            </div>
+            <p class="text-sm text-slate-600 mb-3">${g.desc}</p>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">📚 ${g.subject}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">🕒 ${g.time}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700">📍 ${g.format.split(' - ')[0]}</span>
+              <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-700">🎯 ${g.goal}</span>
+            </div>
+          </div>
+          <div class="pt-3 border-t border-slate-100 flex items-center justify-end">
+            ${g.joined ? `
+              <button onclick="leaveGroup('${g.id}')" class="px-4 py-2 rounded-xl bg-emerald-50 text-emerald-700 border border-emerald-200 text-xs font-semibold hover:bg-emerald-100 transition">
+                ✓ Đang tham gia (Rời nhóm)
+              </button>
+            ` : `
+              <button onclick="joinGroup('${g.id}')" ${g.membersCount >= g.maxMembers ? 'disabled' : ''} class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 text-white text-xs font-semibold transition">
+                ${g.membersCount >= g.maxMembers ? 'Nhóm đã đủ' : 'Tham gia nhóm'}
+              </button>
+            `}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function joinGroup(id) {
+      const g = state.matchingGroups.find(x => x.id === id);
+      if (!g || g.joined || g.membersCount >= g.maxMembers) return;
+      g.joined = true;
+      g.membersCount += 1;
+      state.currentGroupId = g.id;
+      saveState();
+      syncNicknameUI();
+      renderMatchingGroups();
+      showToast(`Chào mừng bạn gia nhập "${g.name}"! 🤝`, 'success');
+    }
+
+    function leaveGroup(id) {
+      const g = state.matchingGroups.find(x => x.id === id);
+      if (!g || !g.joined) return;
+      g.joined = false;
+      g.membersCount = Math.max(1, g.membersCount - 1);
+      saveState();
+      renderMatchingGroups();
+      showToast(`Bạn đã rời khỏi nhóm "${g.name}".`, 'info');
+    }
+
+    function openCreateGroupModal() {
+      openModal(
+        'Tạo nhóm học mới (3–5 người)',
+        `
+          <div class="space-y-3">
+            <input id="cg-name" type="text" placeholder="Tên nhóm (VD: Ôn Xác Suất Cuối Kỳ)" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm" />
+            <select id="cg-subject" class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm">
+              <option>Giải tích</option><option>Lý thuyết mạch</option><option>Vật lí đại cương</option><option>Xác suất thống kê</option><option>Lập trình</option><option>Đồ án chuyên ngành</option>
+            </select>
+            <div class="grid grid-cols-2 gap-2">
+              <select id="cg-time" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option>Sáng</option><option>Chiều</option><option selected>Tối</option><option>Cuối tuần</option>
+              </select>
+              <select id="cg-format" class="rounded-xl border border-slate-200 px-3 py-2 text-sm">
+                <option>Trực tuyến</option><option>Trực tiếp - Thư viện/Phòng tự học</option><option>Kết hợp</option>
+              </select>
+            </div>
+            <textarea id="cg-desc" rows="2" placeholder="Mô tả ngắn tinh thần của nhóm..." class="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm"></textarea>
+          </div>
+        `,
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button onclick="createNewGroup()" class="px-4 py-2 rounded-xl text-sm font-medium bg-indigo-600 text-white hover:bg-indigo-700">Tạo nhóm</button>
+        `
+      );
+    }
+
+    function createNewGroup() {
+      const name = document.getElementById('cg-name').value.trim();
+      if (!name) return showToast('Vui lòng nhập tên nhóm!', 'warn');
+      const newGroup = {
+        id: 'g-' + Date.now(),
+        name,
+        subject: document.getElementById('cg-subject').value,
+        time: document.getElementById('cg-time').value,
+        format: document.getElementById('cg-format').value,
+        goal: 'Ôn thi giữa/cuối kỳ',
+        membersCount: 1,
+        maxMembers: 5,
+        desc: document.getElementById('cg-desc').value.trim() || 'Nhóm học nhỏ cùng nhau giữ nhịp và động viên mùa thi.',
+        joined: true
+      };
+      state.matchingGroups.unshift(newGroup);
+      state.currentGroupId = newGroup.id;
+      saveState();
+      syncNicknameUI();
+      renderMatchingGroups();
+      closeModal();
+      showToast(`Đã tạo nhóm "${name}" thành công!`, 'success');
+    }
+
+    // ==================== TAB 3: STUDY ROOM (POMODORO) ====================
+    let pomoWorkMins = 25;
+    let pomoBreakMins = 5;
+    let pomoIsBreak = false;
+    let pomoRemaining = 25 * 60;
+    let pomoInterval = null;
+    const RING_CIRCUMFERENCE = 326.73;
+
+    function setPomodoroMode(work, brk, label) {
+      if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+      pomoWorkMins = work;
+      pomoBreakMins = brk;
+      pomoIsBreak = false;
+      pomoRemaining = work * 60;
+      document.getElementById('mode-25').className = `pomo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition ${label === '25/5' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'}`;
+      document.getElementById('mode-50').className = `pomo-mode-btn px-4 py-1.5 rounded-lg text-xs font-semibold transition ${label === '50/10' ? 'bg-white text-indigo-600 shadow-xs' : 'text-slate-600'}`;
+      updatePomodoroUI();
+    }
+
+    function updatePomodoroUI() {
+      const m = Math.floor(pomoRemaining / 60).toString().padStart(2, '0');
+      const s = (pomoRemaining % 60).toString().padStart(2, '0');
+      document.getElementById('pomo-time-display').textContent = `${m}:${s}`;
+
+      const total = (pomoIsBreak ? pomoBreakMins : pomoWorkMins) * 60;
+      const offset = RING_CIRCUMFERENCE * (1 - pomoRemaining / total);
+      const ring = document.getElementById('pomo-progress-ring');
+      ring.style.strokeDashoffset = offset;
+      ring.setAttribute('stroke', pomoIsBreak ? '#10b981' : '#6366f1');
+
+      const badge = document.getElementById('pomo-phase-badge');
+      badge.textContent = pomoIsBreak ? 'Giờ nghỉ ngơi thư giãn' : 'Phiên học tập trung';
+      badge.className = `px-3 py-1 rounded-full text-xs font-semibold border mb-4 ${pomoIsBreak ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-indigo-50 text-indigo-700 border-indigo-100'}`;
+
+      const startBtn = document.getElementById('pomo-start-btn');
+      startBtn.innerHTML = pomoInterval
+        ? `<i data-lucide="pause" class="w-4 h-4"></i> Tạm dừng`
+        : `<i data-lucide="play" class="w-4 h-4"></i> Bắt đầu`;
+      document.getElementById('pomo-subtext').textContent = pomoInterval ? 'Đang chạy...' : 'Đã sẵn sàng';
+      lucide.createIcons();
+    }
+
+    function togglePomodoro() {
+      if (pomoInterval) {
+        clearInterval(pomoInterval);
+        pomoInterval = null;
+        updatePomodoroUI();
+        return;
+      }
+      pomoInterval = setInterval(() => {
+        if (pomoRemaining > 0) {
+          pomoRemaining--;
+          updatePomodoroUI();
+        } else {
+          clearInterval(pomoInterval);
+          pomoInterval = null;
+          pomoIsBreak = !pomoIsBreak;
+          pomoRemaining = (pomoIsBreak ? pomoBreakMins : pomoWorkMins) * 60;
+          showToast(pomoIsBreak ? 'Hết giờ học! Hãy nghỉ ngơi vài phút và uống nước nhé ☕' : 'Hết giờ nghỉ! Sẵn sàng cho phiên học tiếp theo nào 💪', 'success');
+          updatePomodoroUI();
+        }
+      }, 1000);
+      updatePomodoroUI();
+    }
+
+    function resetPomodoro() {
+      if (pomoInterval) { clearInterval(pomoInterval); pomoInterval = null; }
+      pomoIsBreak = false;
+      pomoRemaining = pomoWorkMins * 60;
+      updatePomodoroUI();
+    }
+
+    function setRoomStatus(status) {
+      state.roomStatus = status;
+      saveState();
+      renderRoomStatusButtons();
+      renderRoomMembers();
+      showToast(`Trạng thái của bạn: ${status}`, 'info');
+    }
+
+    function renderRoomStatusButtons() {
+      document.querySelectorAll('.room-status-btn').forEach(btn => {
+        const active = btn.dataset.status === state.roomStatus;
+        btn.className = `room-status-btn px-3 py-2 rounded-xl text-xs font-medium border transition text-left ${
+          active ? 'bg-indigo-50 border-indigo-300 text-indigo-700 font-semibold' : 'bg-slate-50 border-slate-200 text-slate-600 hover:bg-slate-100'
+        }`;
+      });
+    }
+
+    function renderRoomMembers() {
+      const container = document.getElementById('room-members-list');
+      const statusBadge = (s) => {
+        if (s === 'Đang tập trung học') return 'bg-indigo-50 text-indigo-700';
+        if (s === 'Đang nghỉ ngơi') return 'bg-amber-50 text-amber-700';
+        if (s === 'Đã hoàn thành phiên') return 'bg-emerald-50 text-emerald-700';
+        return 'bg-rose-50 text-rose-700';
+      };
+
+      const list = [
+        { name: `${state.nickname} (Bạn)`, avatar: state.nickname.charAt(0).toUpperCase(), color: 'bg-indigo-600 text-white', roomStatus: state.roomStatus, isMe: true },
+        ...state.members
+      ];
+
+      container.innerHTML = list.map(m => `
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <div class="w-8 h-8 rounded-full ${m.color} text-xs font-semibold flex items-center justify-center shrink-0">${m.avatar}</div>
+            <div class="min-w-0">
+              <p class="text-xs font-semibold text-slate-800 truncate">${m.name}</p>
+              <span class="inline-block text-[10px] px-2 py-0.5 rounded-full font-medium ${statusBadge(m.roomStatus)}">${m.roomStatus}</span>
+            </div>
+          </div>
+          ${!m.isMe ? `<button onclick="showToast('Đã gửi lời chúc học tốt tới ${m.name.split('(')[0].trim()}! ✨', 'info')" class="text-xs px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-indigo-50 hover:text-indigo-700 text-slate-600 transition shrink-0">Chúc tốt</button>` : ''}
+        </div>
+      `).join('');
+    }
+
+    // ==================== TAB 4: VENTING CORNER ====================
+    function renderVentTags() {
+      const container = document.getElementById('vent-tag-selector');
+      container.innerHTML = VENT_TAGS.map(tag => {
+        const active = selectedVentTags.includes(tag);
+        return `
+          <button type="button" onclick="toggleVentTag('${tag}')" class="px-2.5 py-1 rounded-full text-xs font-medium border transition ${
+            active ? 'bg-indigo-600 text-white border-indigo-600' : 'bg-slate-50 text-slate-600 border-slate-200 hover:bg-slate-100'
+          }">${tag}</button>
+        `;
+      }).join('');
+    }
+
+    function toggleVentTag(tag) {
+      if (selectedVentTags.includes(tag)) {
+        selectedVentTags = selectedVentTags.filter(t => t !== tag);
+      } else {
+        selectedVentTags.push(tag);
+      }
+      renderVentTags();
+    }
+
+    function submitVentPost() {
+      const textarea = document.getElementById('vent-content');
+      const content = textarea.value.trim();
+      if (!content) return showToast('Bạn hãy viết đôi dòng trước khi chia sẻ nhé.', 'warn');
+      state.ventPosts.unshift({
+        id: 'v-' + Date.now(),
+        alias: state.nickname || 'Ẩn danh',
+        time: 'Vừa xong',
+        content,
+        tags: [...selectedVentTags],
+        reactions: { understand: 0, hug: 0, cheer: 0 },
+        comments: []
+      });
+      textarea.value = '';
+      saveState();
+      renderVentFeed();
+      showToast('Đã chia sẻ ẩn danh tại Góc giải tỏa. Bạn không hề đơn độc đâu! 🤍', 'success');
+    }
+
+    function renderVentFeed() {
+      const container = document.getElementById('vent-feed');
+      container.innerHTML = state.ventPosts.map(p => `
+        <article class="bg-white rounded-2xl border border-slate-200/80 shadow-xs p-5 space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <p class="text-sm font-semibold text-slate-800">${p.alias}</p>
+              <p class="text-xs text-slate-400">${p.time}</p>
+            </div>
+            <button onclick="openReportModal('${p.id}')" class="text-xs text-slate-400 hover:text-rose-600 flex items-center gap-1 transition" title="Báo cáo vi phạm">
+              <i data-lucide="flag" class="w-3.5 h-3.5"></i>
+              Báo cáo
+            </button>
+          </div>
+          <p class="text-sm text-slate-700 leading-relaxed">${p.content}</p>
+          <div class="flex flex-wrap gap-1.5">
+            ${p.tags.map(t => `<span class="text-[11px] font-medium px-2.5 py-0.5 rounded-full bg-indigo-50 text-indigo-600">${t}</span>`).join('')}
+          </div>
+          <div class="flex flex-wrap items-center gap-2 pt-3 border-t border-slate-100">
+            <button onclick="reactVent('${p.id}', 'understand')" class="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-blue-50 border border-slate-200 hover:border-blue-200 text-xs text-slate-600 transition">
+              🤝 Mình hiểu cảm giác này (${p.reactions.understand})
+            </button>
+            <button onclick="reactVent('${p.id}', 'hug')" class="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-rose-50 border border-slate-200 hover:border-rose-200 text-xs text-slate-600 transition">
+              🫂 Gửi ôm (${p.reactions.hug})
+            </button>
+            <button onclick="reactVent('${p.id}', 'cheer')" class="px-3 py-1.5 rounded-full bg-slate-50 hover:bg-emerald-50 border border-slate-200 hover:border-emerald-200 text-xs text-slate-600 transition">
+              ✨ Cố lên nhé (${p.reactions.cheer})
+            </button>
+          </div>
+          <!-- Comments -->
+          <div class="space-y-2 pt-2">
+            ${p.comments.map(c => `
+              <div class="bg-slate-50 rounded-xl px-3 py-2 text-xs">
+                <span class="font-semibold text-slate-700">${c.alias}:</span>
+                <span class="text-slate-600 ml-1">${c.text}</span>
+              </div>
+            `).join('')}
+            <form onsubmit="addVentComment(event, '${p.id}')" class="flex gap-2">
+              <input id="comment-${p.id}" type="text" placeholder="Gửi lời động viên ngắn..." class="flex-1 rounded-xl border border-slate-200 px-3 py-1.5 text-xs focus:outline-none focus:ring-2 focus:ring-indigo-400/50" />
+              <button type="submit" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-indigo-600 hover:text-white text-xs font-medium text-slate-700 transition">Gửi</button>
+            </form>
+          </div>
+        </article>
+      `).join('');
+      lucide.createIcons();
+    }
+
+    function reactVent(postId, key) {
+      const p = state.ventPosts.find(x => x.id === postId);
+      if (!p) return;
+      p.reactions[key] = (p.reactions[key] || 0) + 1;
+      saveState();
+      renderVentFeed();
+    }
+
+    function addVentComment(e, postId) {
+      e.preventDefault();
+      const input = document.getElementById(`comment-${postId}`);
+      const text = input.value.trim();
+      if (!text) return;
+      const p = state.ventPosts.find(x => x.id === postId);
+      if (!p) return;
+      p.comments.push({ alias: state.nickname, text });
+      saveState();
+      renderVentFeed();
+      showToast('Cảm ơn bạn đã gửi lời động viên! 💛', 'success');
+    }
+
+    function openReportModal(postId) {
+      openModal(
+        'Báo cáo nội dung vi phạm',
+        'Nếu bài viết có dấu hiệu xúc phạm, quấy rối hoặc nội dung không phù hợp với quy tắc cộng đồng, đội ngũ quản trị sẽ tiếp nhận và kiểm duyệt sớm nhất.',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button onclick="confirmReport()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700">Gửi báo cáo</button>
+        `
+      );
+    }
+
+    function confirmReport() {
+      closeModal();
+      showToast('Đã ghi nhận báo cáo để kiểm duyệt. Cảm ơn bạn đã góp phần giữ môi trường an toàn!', 'warn');
+    }
+
+    // ==================== TAB 5: PROFILE & RULES ====================
+    function saveNickname() {
+      const val = document.getElementById('profile-nickname-input').value.trim();
+      if (!val) return showToast('Biệt danh không được để trống.', 'warn');
+      state.nickname = val;
+      saveState();
+      syncNicknameUI();
+      renderGroupMembers();
+      renderRoomMembers();
+      showToast(`Đã cập nhật biệt danh thành "${val}"`, 'success');
+    }
+
+    function confirmResetDemo() {
+      openModal(
+        'Đặt lại dữ liệu demo?',
+        'Toàn bộ thay đổi hiện tại (check-in, mục tiêu mới, nhóm tạo thêm, bài viết...) sẽ quay về dữ liệu mẫu ban đầu.',
+        `
+          <button onclick="closeModal()" class="px-4 py-2 rounded-xl text-sm text-slate-600 hover:bg-slate-100">Hủy</button>
+          <button onclick="resetDemoData()" class="px-4 py-2 rounded-xl text-sm font-medium bg-rose-600 text-white hover:bg-rose-700">Đặt lại</button>
+        `
+      );
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = JSON.parse(JSON.stringify(DEFAULT_STATE));
+      closeModal();
+      initApp();
+      showToast('Đã đặt lại dữ liệu demo ban đầu!', 'info');
+    }
+
+    // ==================== INITIALIZATION ====================
+    function initApp() {
+      syncNicknameUI();
+      renderMoodButtons();
+      renderGroupMembers();
+      renderMicroGoals();
+      renderMatchingGroups();
+      updatePomodoroUI();
+      renderRoomStatusButtons();
+      renderRoomMembers();
+      renderVentTags();
+      renderVentFeed();
+      switchTab('dashboard');
+      lucide.createIcons();
+    }
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
